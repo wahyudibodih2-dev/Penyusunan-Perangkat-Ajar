@@ -1,0 +1,341 @@
+12.24 11.25
+Coding 19 Model Perangkat Ajar
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Perangkat Ajar & Administrasi Guru Terlengkap</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Styling Dokumen Resmi A4 */
+    .a4-paper {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #111827;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 11.5pt;
+      line-height: 1.5;
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+      padding: 18mm 18mm 20mm 18mm;
+      margin: 0 auto;
+    }
+    @media (max-width: 768px) {
+      .a4-paper {
+        padding: 16px 14px;
+        min-height: auto;
+        font-size: 10.5pt;
+      }
+    }
+    .doc-content h1, .doc-content h2, .doc-content h3, .doc-content h4 {
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+    .doc-content h3 {
+      font-size: 12.5pt;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 3px;
+    }
+    .doc-content h4 {
+      font-size: 11.5pt;
+    }
+    .doc-content p {
+      margin-bottom: 8px;
+      text-align: justify;
+    }
+    .doc-content ul, .doc-content ol {
+      margin-left: 20px;
+      margin-bottom: 10px;
+    }
+    .doc-content ul {
+      list-style-type: disc;
+    }
+    .doc-content ol {
+      list-style-type: decimal;
+    }
+    .doc-content li {
+      margin-bottom: 3px;
+    }
+    .doc-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      margin-bottom: 14px;
+      font-size: 10.5pt;
+    }
+    .doc-content th, .doc-content td {
+      border: 1px solid #334155;
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .doc-content th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+    }
+    .doc-content[contenteditable="true"]:focus {
+      outline: 2px dashed #4f46e5;
+      outline-offset: 6px;
+      border-radius: 4px;
+    }
+    .kop-border {
+      border-bottom: 3px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 2px;
+    }
+    .kop-border-thin {
+      border-bottom: 1px solid #0f172a;
+      margin-bottom: 16px;
+    }
+    /* Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Pengaturan Cetak A4 */
+    #print-area {
+      display: none;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 15mm 15mm 15mm 15mm;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      #app-shell, #toast-container, .modal-overlay {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        width: 100% !important;
+      }
+      .print-page {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 11pt;
+        line-height: 1.45;
+        color: #000000;
+        page-break-after: always;
+        break-after: page;
+      }
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-page table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0 12px 0;
+        font-size: 10pt;
+      }
+      .print-page th, .print-page td {
+        border: 1px solid #000000;
+        padding: 5px 7px;
+        vertical-align: top;
+      }
+      .print-page th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: bold;
+        text-align: center;
+      }
+      .print-page .no-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+  <!-- Container Khusus Cetak (Tersembunyi di Layar, Muncul saat Print) -->
+  <div id="print-area"></div>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <!-- App Shell -->
+  <div id="app-shell" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
+      <div class="max-w-full mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Mobile Sidebar Toggle -->
+          <button id="btn-mobile-menu" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition" aria-label="Buka Menu Perangkat">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <div class="truncate">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">Generator Perangkat Ajar & Administrasi Guru</h1>
+            <p class="text-[11px] text-slate-400 hidden sm:block">19 Perangkat Lengkap • Kurikulum Merdeka & Deep Learning • Siap Cetak A4</p>
+          </div>
+        </div>
+        <!-- Top Action Buttons -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-toggle-identity" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-medium text-indigo-200 border border-slate-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
+            <span class="hidden md:inline">Identitas Global</span>
+            <svg id="icon-identity-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <button id="btn-open-batch" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span class="hidden sm:inline">Generate Semua</span>
+          </button>
+          <div class="relative" id="export-dropdown-wrapper">
+            <button id="btn-export-menu" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-semibold text-white shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span class="hidden sm:inline">Cetak / Ekspor</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <!-- Dropdown Menu -->
+            <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50 text-slate-700 text-sm">
+              <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Perangkat Aktif</div>
+              <button onclick="printActiveDoc()" class="w-full text-left px-3.5 py-2 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                Cetak / Simpan PDF (Aktif)
+              </button>
+              <button onclick="downloadWord(false)" class="w-full text-left px-3.5 py-2 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Unduh MS Word (.doc) Aktif
+              </button>
+              <button onclick="copyActiveDoc()" class="w-full text-left px-3.5 py-2 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                Salin untuk Google Docs
+              </button>
+              <div class="my-1.5 border-t border-slate-100"></div>
+              <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Semua Perangkat Terisi</div>
+              <button onclick="printAllFilledDocs()" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2.5 font-medium">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                Cetak Semua Perangkat Terisi
+              </button>
+              <button onclick="downloadWord(true)" class="w-full text-left px-3.5 py-2 hover:bg-emerald-50 hover:text-emerald-700 flex items-center gap-2.5 font-medium">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Unduh Gabungan Word (.doc)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- Collapsible Global Identity Panel -->
+    <section id="identity-panel" class="bg-white border-b border-slate-200 shadow-sm transition-all">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+              Panel Identitas Global (Berlaku Otomatis untuk Semua 19 Perangkat)
+            </h2>
+            <p class="text-xs text-slate-500">Perubahan tersimpan otomatis di browser Anda. Anda juga dapat mencadangkan draf ke file JSON.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportJSON()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Ekspor JSON
+            </button>
+            <label class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Impor JSON
+              <input type="file" id="input-import-json" accept=".json" class="hidden" onchange="importJSON(event)" />
+            </label>
+            <button onclick="openResetModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 transition flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              Reset
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Nama Sekolah / Satuan Pendidikan</label>
+            <input type="text" data-field="namaSekolah" placeholder="Contoh: SDN 01 Harapan Bangsa" class="id-input w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Alamat & Kota Sekolah</label>
+            <input type="text" data-field="alamatSekolah" placeholder="Contoh: Jl. Pendidikan No. 10, Kota Tangerang" class="id-input w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Tahun Ajaran</label>
+              <input type="text" data-field="tahunAjaran" placeholder="2026/2027" class="id-input w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Semester</label>
+              <select data-field="semester" class="id-input w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+                <option value="Ganjil">Ganjil (I)</option>
+                <option value="Genap">Genap (II)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Jenjang</label>
+              <select data-field="jenjang" class="id-input w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+                <option value="PAUD/TK">PAUD/TK</option>
+                <option value="SD/MI">SD/MI</option>
+                <option value="SMP/MTs">SMP/MTs</option>
+                <option value="SMA/MA">SMA/MA</option>
+                <option value="SMK">SMK</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Fase & Kelas</label>
+              <select data-field="faseKelas" class="id-input w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+                <option value="Fondasi (PAUD/TK)">Fondasi (PAUD/TK)</option>
+                <option value="Fase A (Kelas 1-2)">Fase A (Kelas 1-2)</option>
+                <option value="Fase B (Kelas 3-4)">Fase B (Kelas 3-4)</option>
+                <option value="Fase C (Kelas 5-6)">Fase C (Kelas 5-6)</option>
+                <option value="Fase D (Kelas 7-9)">Fase D (Kelas 7-9)</option>
+                <option value="Fase E (Kelas 10)">Fase E (Kelas 10)</option>
+                <option value="Fase F (Kelas 11-12)">Fase F (Kelas 11-12)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+            <input type="text" data-field="mapel" placeholder="Contoh: Ilmu Pengetahuan Alam dan Sosial (IPAS)" class="id-input w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Topik / Materi Pokok</label>
+            <input type="text" data-field="topik" placeholder="Contoh: Ekosistem dan Keseimbangan Alam" class="id-input w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Alokasi Waktu (JP / Pertemuan)</label>
+            <input type="text" data-field="alokasiWaktu" placeholder="Contoh: 4 JP (2 Pertemuan x 2 x 35 menit)" class="id-input w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Pendekatan Kurikulum</label>
+            <select data-field="pendekatan" class="id-input w-full rounded-lg border border-slate-300 px-2.5 py-2 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+              <option value="Kurikulum Merdeka">Kurikulum Merdeka</option>
+              <option value="Kurikulum Deep Learning (Mindful, Meaningful, Joyful)">Kurikulum Deep Learning (Mindful, Meaningful, Joyful)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Nama Guru (Lengkap dengan Gelar)</label>
+            <input type="text" data-field="namaGuru" placeholder="Contoh: Budi Santoso, S.Pd., Gr." class="id-input w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">NIP /
+
